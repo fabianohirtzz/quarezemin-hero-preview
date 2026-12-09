@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste do vídeo no iPhone</title>
+<style>body{font:14px -apple-system,sans-serif;background:#111;color:#eee;margin:12px}h2{font-size:16px;margin:18px 0 6px}video{width:100%;background:#333;display:block}pre{white-space:pre-wrap;background:#222;padding:8px;font-size:12px;min-height:60px}input{width:100%}</style></head>
+<body>
+<p>Abra no iPhone e me mande um print desta página inteira depois de uns 10 segundos.</p>
+<div id="ua"></div>
+<script>document.getElementById('ua').textContent=navigator.userAgent</script>
+<h2>Vídeo novo</h2>
+<video id="v-novo" muted playsinline preload="auto"><source src="videos/video_hero_scrub.mp4?v=20261209" type="video/mp4"></video>
+<input type="range" min="0" max="1000" value="0" oninput="var v=document.getElementById('v-novo');if(v.duration)v.currentTime=this.value/1000*v.duration">
+<pre id="l-novo"></pre>
+<h2>Vídeo antigo</h2>
+<video id="v-antigo" muted playsinline preload="auto"><source src="videos/video_hero_scrub-antigo.mp4" type="video/mp4"></video>
+<input type="range" min="0" max="1000" value="0" oninput="var v=document.getElementById('v-antigo');if(v.duration)v.currentTime=this.value/1000*v.duration">
+<pre id="l-antigo"></pre>
+<h2>Vídeo novo-no-site</h2>
+<video id="v-novo-no-site" muted playsinline preload="auto"><source src="https://vinhosquarezemin.com.br/videos/video_hero_scrub.mp4?v=20261209" type="video/mp4"></video>
+<input type="range" min="0" max="1000" value="0" oninput="var v=document.getElementById('v-novo-no-site');if(v.duration)v.currentTime=this.value/1000*v.duration">
+<pre id="l-novo-no-site"></pre>
+<script>
+document.querySelectorAll('video').forEach(function(v){
+  var id=v.id.slice(2), l=document.getElementById('l-'+id), t0=Date.now();
+  function log(s){l.textContent+=((Date.now()-t0)/1000).toFixed(1)+'s '+s+'\n'}
+  ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','stalled','suspend','seeked'].forEach(function(e){v.addEventListener(e,function(){log(e+' ready='+v.readyState+(e==='loadedmetadata'?' dur='+v.duration.toFixed(2)+' '+v.videoWidth+'x'+v.videoHeight:''))})});
+  v.addEventListener('error',function(){log('ERRO code='+(v.error&&v.error.code)+' '+(v.error&&v.error.message))});
+  v.querySelector('source').addEventListener('error',function(){log('ERRO no source')});
+  v.addEventListener('loadeddata',function(){try{v.currentTime=0.001}catch(e){}});
+  v.load();
+  setTimeout(function(){log('após 8s: ready='+v.readyState+' net='+v.networkState+' err='+(v.error&&v.error.code))},8000);
+});
+</script></body></html>
