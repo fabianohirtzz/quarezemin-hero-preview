@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste 2 do vídeo no iPhone</title>
+<style>body{font:14px -apple-system,sans-serif;background:#111;color:#eee;margin:12px}h2{font-size:16px;margin:18px 0 6px}video{width:100%;background:#333;display:block}pre{white-space:pre-wrap;background:#222;padding:8px;font-size:12px;min-height:60px}input{width:100%}button{font-size:16px;padding:10px 16px;margin:6px 0}</style></head>
+<body>
+<p>Teste 2. Espere 10 s, arraste os controles e mande print. No C, toque no botão antes.</p>
+<div id="ua"></div>
+<script>document.getElementById('ua').textContent=navigator.userAgent</script>
+
+<h2>A: play() e pause() ao abrir</h2>
+<video id="v-A" muted playsinline preload="auto" src="videos/video_hero_scrub.mp4?v=a"></video>
+<input type="range" min="0" max="1000" value="0" data-v="v-A"><pre id="l-A"></pre>
+
+<h2>B: atributo autoplay, pausa ao começar</h2>
+<video id="v-B" muted playsinline autoplay preload="auto" src="videos/video_hero_scrub.mp4?v=b"></video>
+<input type="range" min="0" max="1000" value="0" data-v="v-B"><pre id="l-B"></pre>
+
+<h2>C: só carrega depois de um toque</h2>
+<button id="btnC">Toque aqui</button>
+<video id="v-C" muted playsinline preload="auto" src="videos/video_hero_scrub.mp4?v=c"></video>
+<input type="range" min="0" max="1000" value="0" data-v="v-C"><pre id="l-C"></pre>
+
+<script>
+document.querySelectorAll('input[type=range]').forEach(function(r){r.oninput=function(){var v=document.getElementById(r.dataset.v);if(v.duration)v.currentTime=r.value/1000*v.duration}});
+function setup(v){
+  var id=v.id.slice(2), l=document.getElementById('l-'+id), t0=Date.now();
+  v._log=function(s){l.textContent+=((Date.now()-t0)/1000).toFixed(1)+'s '+s+'\n'};
+  ['loadstart','loadedmetadata','loadeddata','canplay','playing','pause','stalled','suspend','seeked'].forEach(function(e){v.addEventListener(e,function(){v._log(e+' ready='+v.readyState)})});
+  v.addEventListener('error',function(){v._log('ERRO code='+(v.error&&v.error.code))});
+  setTimeout(function(){v._log('após 8s: ready='+v.readyState+' net='+v.networkState+' paused='+v.paused)},8000);
+}
+['v-A','v-B','v-C'].forEach(function(i){setup(document.getElementById(i))});
+var A=document.getElementById('v-A');
+A.load();
+var p=A.play(); if(p&&p.then)p.then(function(){A.pause();A.currentTime=0.001;A._log('play ok, pausado')}).catch(function(e){A._log('play recusado: '+e.name)});
+var B=document.getElementById('v-B');
+B.addEventListener('playing',function(){B.pause();B.currentTime=0.001},{once:true});
+var C=document.getElementById('v-C');
+document.getElementById('btnC').onclick=function(){var p=C.play();if(p&&p.then)p.then(function(){C.pause();C.currentTime=0.001;C._log('play ok após toque')}).catch(function(e){C._log('play recusado: '+e.name)})};
+</script></body></html>
