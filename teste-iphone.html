@@ -18,6 +18,10 @@
 <video id="v-novo-no-site" muted playsinline preload="auto"><source src="https://vinhosquarezemin.com.br/videos/video_hero_scrub.mp4?v=20261209" type="video/mp4"></video>
 <input type="range" min="0" max="1000" value="0" oninput="var v=document.getElementById('v-novo-no-site');if(v.duration)v.currentTime=this.value/1000*v.duration">
 <pre id="l-novo-no-site"></pre>
+<h2>Vídeo novo-30fps</h2>
+<video id="v-novo-30fps" muted playsinline preload="auto"><source src="videos/video_hero_scrub-30fps.mp4" type="video/mp4"></video>
+<input type="range" min="0" max="1000" value="0" oninput="var v=document.getElementById('v-novo-30fps');if(v.duration)v.currentTime=this.value/1000*v.duration">
+<pre id="l-novo-30fps"></pre>
 <script>
 document.querySelectorAll('video').forEach(function(v){
   var id=v.id.slice(2), l=document.getElementById('l-'+id), t0=Date.now();
