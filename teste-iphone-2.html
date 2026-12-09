@@ -7,6 +7,20 @@
 <div id="ua"></div>
 <script>document.getElementById('ua').textContent=navigator.userAgent</script>
 
+<h2>Scripts do hero</h2><pre id="mods">testando...</pre>
+<script>
+window.addEventListener('error',function(e){document.getElementById('mods').textContent+='\nerro global: '+e.message});
+var m=document.getElementById('mods');
+m.textContent='reduce-motion='+matchMedia('(prefers-reduced-motion: reduce)').matches+' saveData='+(navigator.connection&&navigator.connection.saveData);
+</script>
+<script type="module">
+var m=document.getElementById('mods');
+for (const u of ['https://cdn.jsdelivr.net/npm/motion@11/+esm','https://cdn.jsdelivr.net/npm/lenis@1.1.20/+esm']) {
+  try { const x = await import(u); m.textContent += '\nOK ' + u.split('/npm/')[1] + ' exports=' + Object.keys(x).slice(0,4).join(','); }
+  catch (e) { m.textContent += '\nFALHOU ' + u.split('/npm/')[1] + ': ' + e.name + ' ' + e.message; }
+}
+try { const r = await fetch('https://vinhosquarezemin.com.br/assets/js/hero-scroll.js?v=20260529b'); m.textContent += '\nhero-scroll.js http ' + r.status; } catch (e) { m.textContent += '\nhero-scroll.js fetch falhou: ' + e.message; }
+</script>
 <h2>A: play() e pause() ao abrir</h2>
 <video id="v-A" muted playsinline preload="auto" src="videos/video_hero_scrub.mp4?v=a"></video>
 <input type="range" min="0" max="1000" value="0" data-v="v-A"><pre id="l-A"></pre>
