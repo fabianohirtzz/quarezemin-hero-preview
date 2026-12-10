@@ -2880,8 +2880,10 @@ body:not(.is-loading) [data-reveal="header"] {
   letter-spacing: 0.36em; text-transform: uppercase;
   color: var(--creme-muted);
 }
-.page-head__eyebrow span {
-  display: block; width: 32px; height: 1px;
+/* Só os traços decorativos (aria-hidden). Spans de texto dentro do eyebrow
+   (texto editável no painel, contadores) ficam como texto normal. */
+.page-head__eyebrow span[aria-hidden="true"] {
+  display: block; flex: 0 0 32px; width: 32px; height: 1px;
   background: var(--dourado); opacity: 0.7;
 }
 .page-head__title {
