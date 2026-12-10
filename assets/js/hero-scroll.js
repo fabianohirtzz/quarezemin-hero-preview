@@ -87,12 +87,38 @@ function init() {
   });
   video.addEventListener("loadeddata", () => {
     ready = true;
-    try { video.currentTime = 0.001; } catch (_) {}
-    applyOverlays(0);
+    // Se o video carregou depois da rolagem (iPhone apos o toque),
+    // vai direto para o ponto atual em vez de voltar ao inicio.
+    const t0 = clamp(currentTime, 0.001, duration - 0.001);
+    try { video.currentTime = t0; } catch (_) {}
+    lastApplied = t0;
+    applyOverlays(t0);
   });
 
   // Decode hint — force the browser to load and decode the first frame
   video.load();
+
+  // iOS (Modo de Pouca Energia, e alguns iPhones em geral) ignora o
+  // preload e recusa play() sem gesto do usuario: o video fica em
+  // networkState 0 e nunca carrega. Destrava com play()+pause(): tenta
+  // ja ao abrir (funciona onde autoplay mudo e permitido) e, se o
+  // navegador recusar, no primeiro toque/clique/tecla.
+  let unlocked = false;
+  const GESTOS = ["touchstart", "touchend", "pointerdown", "click", "keydown"];
+  function unlock() {
+    if (unlocked) return;
+    if (video.readyState === 0) { try { video.load(); } catch (_) {} }
+    const p = video.play();
+    const done = () => {
+      unlocked = true;
+      try { video.pause(); } catch (_) {}
+      GESTOS.forEach((e) => window.removeEventListener(e, unlock));
+    };
+    if (p && typeof p.then === "function") p.then(done).catch(() => {});
+    else done();
+  }
+  GESTOS.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+  unlock();
 
   function applyOverlays(timeSec) {
     let leftOp = 0, rightOp = 0;
@@ -197,6 +223,14 @@ function init() {
       const t = clamp(targetTime, 0, duration - 0.001);
       seek(t);
       applyOverlays(t);
+    } else if (!ready) {
+      // Video ainda nao carregou (ex.: iPhone esperando um toque): o
+      // texto do hero acompanha a rolagem mesmo assim, sobre o poster.
+      const delta = targetTime - currentTime;
+      if (Math.abs(delta) > 0.001) {
+        currentTime += delta * 0.35;
+        applyOverlays(clamp(currentTime, 0, duration - 0.001));
+      }
     }
     requestAnimationFrame(tick);
   }
