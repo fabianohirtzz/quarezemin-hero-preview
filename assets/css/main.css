@@ -2261,13 +2261,25 @@ body:not(.is-loading) [data-reveal="header"] {
   /* HERO — overlays must read against the bright glass image. */
   .hero__rail { display: none; }
 
+  /* Video numa faixa no alto (do fim do menu ate ~68% da tela), com as
+     bordas dissolvendo no fundo: uva, garrafa e taca ficam entre ~19% e
+     ~60% da altura e o texto, embaixo, nunca cai por cima deles. */
+  .hero__video {
+    inset: auto;
+    top: 10vh; left: 0;
+    height: 58vh;
+    background: transparent;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 86%, transparent 100%);
+  }
+
   /* Strong dark plate at the bottom of the hero so the overlay
      text always has a readable backdrop, regardless of frame. */
   .hero__pin::after {
     content: "";
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    height: 64vh;
+    height: 38vh;
     z-index: 3;
     pointer-events: none;
     background: linear-gradient(180deg,
